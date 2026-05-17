@@ -18,15 +18,12 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-
-// --- DATABASE CONNECTION ---
-// This section now pulls the info from Render's Environment Variables
+// --- XAMPP MYSQL CONNECTION ---
 const db = mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    port: 3306
+    host: 'localhost',
+    user: 'root',      
+    password: '',      
+    database: 'pro_secure_db'
 });
 
 db.connect(err => {
@@ -34,16 +31,7 @@ db.connect(err => {
         console.error('Database connection failed: ' + err.stack);
         return;
     }
-    console.log('Connected to Cloud MySQL Database.');
-});
-
-// ... (keep your API routes as they are) ...
-
-// --- START SERVER ---
-// IMPORTANT: Render uses a dynamic port. We must use process.env.PORT
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+    console.log('Connected to XAMPP MySQL Database.');
 });
 
 // --- API ROUTES ---
