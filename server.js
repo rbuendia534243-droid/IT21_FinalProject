@@ -20,12 +20,30 @@ app.get('/', (req, res) => {
 
 
 // --- DATABASE CONNECTION ---
+// This section now pulls the info from Render's Environment Variables
 const db = mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',      
-    password: process.env.DB_PASSWORD || '',      
-    database: process.env.DB_NAME || 'pro_secure_db',
-    port: process.env.DB_PORT || 3306
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    port: 3306
+});
+
+db.connect(err => {
+    if (err) {
+        console.error('Database connection failed: ' + err.stack);
+        return;
+    }
+    console.log('Connected to Cloud MySQL Database.');
+});
+
+// ... (keep your API routes as they are) ...
+
+// --- START SERVER ---
+// IMPORTANT: Render uses a dynamic port. We must use process.env.PORT
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });
 
 // --- PORT ---
