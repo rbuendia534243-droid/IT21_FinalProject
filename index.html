@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRO-SECURE | Document Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark-sidebar: #1e293b;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --bg-light: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg-light);
+            color: #334155;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- AUTH PAGE --- */
+        #auth-page {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at top left, #1e293b, #0f172a);
+        }
+
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            width: 460px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .alert-error {
+            display: block;
+            background: #fee2e2;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            display: block;
+            background: #dcfce7;
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        #dashboard-page {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: var(--dark-sidebar);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .sidebar-logo {
+            padding: 25px;
+            font-weight: 800;
+            font-size: 1rem;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .compose-box {
+            padding: 20px;
+        }
+
+        .btn-compose {
+            background: #22c55e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        .nav-item {
+            padding: 12px 25px;
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #0f172a;
+            color: white;
+            border-left: 4px solid var(--primary);
+        }
+
+        .main-content {
+            margin-left: 240px;
+            width: calc(100% - 240px);
+        }
+
+        .top-nav {
+            background: #1e293b;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .wrapper {
+            padding: 30px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            padding: 25px;
+            border-radius: 4px;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .stat-card h3 {
+            font-size: 2.5rem;
+            margin: 0;
+        }
+
+        .stat-card p {
+            margin: 5px 0 0;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .card-blue {
+            background: #3b82f6;
+        }
+
+        .card-yellow {
+            background: #f59e0b;
+        }
+
+        .card-green {
+            background: #10b981;
+        }
+
+        .card-red {
+            background: #ef4444;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-header-tools {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-wrapper {
+            flex-grow: 1;
+            position: relative;
+        }
+
+        .search-wrapper input {
+            padding-left: 15px;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+            text-align: left;
+            padding: 12px 15px;
+            font-size: 0.85rem;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .bg-pending {
+            background: #f59e0b;
+        }
+
+        .bg-approved {
+            background: #10b981;
+        }
+
+        .bg-rejected {
+            background: #ef4444;
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .modal-content {
+            background: white;
+            width: 600px;
+            padding: 30px;
+            border-radius: 12px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-action {
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin-right: 5px;
+            font-weight: 600;
+        }
+
+        .view-detail-row {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 10px;
+        }
+
+        .view-label {
+            font-weight: 700;
+            color: #64748b;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .file-attachment-box {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px dashed var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- AUTH PAGE -->
+    <div id="auth-page">
+        <div class="auth-card">
+            <h2 id="auth-title">System Login</h2>
+            <p id="policy-text" style="font-size: 0.7rem; text-align: center; color: #64748b; margin-bottom: 15px;">
+                SECURITY POLICY: Usernames must be 20+ chars.
+            </p>
+            <div id="auth-msg" class="alert"></div>
+            <div id="login-section">
+                <div class="input-group"><label>Username</label><input type="text" id="login-user"></div>
+                <div class="input-group"><label>Password</label><input type="password" id="login-pass"></div>
+                <button id="login-btn" class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+                <p style="text-align:center; font-size: 0.8rem; margin-top: 20px;">New user? <a href="#"
+                        onclick="toggleAuth(true)">Register Personnel</a></p>
+            </div>
+            <div id="reg-section" class="hidden">
+                <div class="input-group"><label>Username (20+ Chars)</label><input type="text" id="reg-user"></div>
+                <div class="input-group"><label>Password</label><input type="password" id="reg-pass"></div>
+                <div class="input-group"><label>Account Role</label>
+                    <select id="reg-role">
+                        <option value="User">User</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" style="background:var(--success)" onclick="handleRegister()">Complete
+                    Registration</button>
+                <p style="text-align:center; font-size: 0.8rem; margin-top: 20px;"><a href="#"
+                        onclick="toggleAuth(false)">Back to Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="dashboard-page" class="hidden">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span>🛡️</span> DMS SECURE</div>
+            <div class="compose-box">
+                <button class="btn-compose" onclick="openModal('compose-modal')"><span>+</span> Compose</button>
+            </div>
+            <nav>
+                <div class="nav-item active" onclick="updateFilter('all')">Incoming</div>
+                <div class="nav-item" onclick="updateFilter('Pending')">Pending Docs</div>
+                <div class="nav-item" onclick="updateFilter('Approved')">Received Docs</div>
+                <div class="nav-item hidden" onclick="updateFilter('logs')" id="nav-logs-link">Audit Logs</div>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-nav">
+                <div><b>Document Management System</b></div>
+                <div style="font-size: 0.85rem;">
+                    <span id="role-display" class="badge" style="background:#475569"></span>
+                    Hi, <b id="user-display"></b> | <a href="#" onclick="logout()" style="color:#fca5a5">Sign Out</a>
+                </div>
+            </div>
+
+            <div class="wrapper">
+                <div class="stats-grid">
+                    <div class="stat-card card-blue" onclick="updateFilter('all')">
+                        <h3 id="stat-all">0</h3>
+                        <p>All Incoming Docs</p>
+                    </div>
+                    <div class="stat-card card-yellow" onclick="updateFilter('Pending')">
+                        <h3 id="stat-pending">0</h3>
+                        <p>Pending Docs</p>
+                    </div>
+                    <div class="stat-card card-green" onclick="updateFilter('Approved')">
+                        <h3 id="stat-received">0</h3>
+                        <p>Received Docs</p>
+                    </div>
+                    <div class="stat-card card-red" onclick="updateFilter('Rejected')">
+                        <h3 id="stat-ended">0</h3>
+                        <p>Rejected Docs</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header-tools">
+                        <div class="search-wrapper">
+                            <input type="text" id="doc-search" placeholder="Search Anything...." onkeyup="render()">
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr id="table-head"></tr>
+                        </thead>
+                        <tbody id="table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- COMPOSE MODAL -->
+    <div id="compose-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Compose New Document</h3>
+            <div class="input-group"><label>Document Code / Subject</label><input type="text" id="new-code"></div>
+            <div class="input-group"><label>Details / Content Description</label><textarea id="new-details"
+                    rows="4"></textarea></div>
+            <div class="input-group"><label>Upload File (PDF / Word / Image)</label><input type="file" id="new-file">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-primary" onclick="addDoc()">Send to Admin</button>
+                <button class="btn" style="background:#e2e8f0" onclick="closeModal('compose-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW MODAL (FIXED CLICKABLE CONTENT) -->
+    <div id="view-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3 style="border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-top: 0;">Document Review
+            </h3>
+            <div class="view-detail-row">
+                <span class="view-label">Document Code</span>
+                <b id="view-code" style="color: var(--primary); font-size: 1.1rem;"></b>
+            </div>
+            <div class="view-detail-row">
+                <span class="view-label">Submitted By</span>
+                <span id="view-sender"></span>
+            </div>
+            <div class="view-detail-row">
+                <span class="view-label">Current Status</span>
+                <span id="view-status-badge" class="badge"></span>
+            </div>
+            <div class="view-detail-row">
+                <span class="view-label">Attached File</span>
+                <div class="file-attachment-box">📄 <span id="view-filename">None</span></div>
+            </div>
+            <div class="view-detail-row">
+                <span class="view-label">Content / Details</span>
+                <p id="view-details-content"
+                    style="white-space: pre-wrap; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin: 0;">
+                </p>
+            </div>
+            <button class="btn" style="background:#1e293b; color: white;" onclick="closeModal('view-modal')">Close
+                Preview</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:3000/api";
+        let activeFilter = 'all';
+        let loginAttempts = 0;
+        let globalLoadedDocs = [];
+
+        /* --- SECURITY (UNTOUCHED) --- */
+        const isValidPattern = (str) => /^[a-zA-Z0-9@.!\-_ ]+$/.test(str);
+        function sanitize(str) { const t = document.createElement('div'); t.innerText = str; return t.innerHTML; }
+        function toggleAuth(isReg) {
+            document.getElementById('login-section').classList.toggle('hidden', isReg);
+            document.getElementById('reg-section').classList.toggle('hidden', !isReg);
+        }
+
+        async function handleRegister() {
+            const u = document.getElementById('reg-user').value.trim();
+            const p = document.getElementById('reg-pass').value;
+            const r = document.getElementById('reg-role').value;
+            const msg = document.getElementById('auth-msg');
+            if (!isValidPattern(u) || !isValidPattern(p)) { msg.innerText = "Error: Invalid characters."; msg.className = "alert alert-error"; return; }
+            if (u.length < 20) { msg.innerText = "Security Policy: Min 20 characters required."; msg.className = "alert alert-error"; return; }
+            const res = await fetch(`${API_URL}/register`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p, role: r })
+            });
+            const data = await res.json();
+            msg.innerText = data.message || data.error;
+            msg.className = res.ok ? "alert alert-success" : "alert alert-error";
+            if (res.ok) setTimeout(() => toggleAuth(false), 1500);
+        }
+
+        async function handleLogin() {
+            const u = document.getElementById('login-user').value.trim();
+            const p = document.getElementById('login-pass').value;
+            const msg = document.getElementById('auth-msg');
+            const btn = document.getElementById('login-btn');
+            const res = await fetch(`${API_URL}/login`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                loginAttempts = 0;
+                sessionStorage.setItem('DTS_TOKEN', data.username);
+                sessionStorage.setItem('DTS_ROLE', data.role);
+                initDashboard();
+            } else {
+                loginAttempts++;
+                msg.className = "alert alert-error";
+                if (loginAttempts >= 3) {
+                    btn.disabled = true; let t = 30;
+                    const clock = setInterval(() => {
+                        msg.innerText = `LOCKOUT: ${t--}s`;
+                        if (t < 0) { clearInterval(clock); btn.disabled = false; loginAttempts = 0; msg.innerText = "Locked cleared."; }
+                    }, 1000);
+                } else msg.innerText = `Error: Attempt ${loginAttempts}/3`;
+            }
+        }
+
+        /* --- DASHBOARD LOGIC --- */
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        async function render() {
+            const body = document.getElementById('table-body');
+            const head = document.getElementById('table-head');
+            const user = sessionStorage.getItem('DTS_TOKEN');
+            const role = sessionStorage.getItem('DTS_ROLE');
+            const q = document.getElementById('doc-search').value.toLowerCase();
+
+            if (activeFilter === 'logs') {
+                head.innerHTML = `<th>Time</th><th>User</th><th>Role</th>`;
+                const res = await fetch(`${API_URL}/logs`);
+                const logs = await res.json();
+                body.innerHTML = logs.map(l => `<tr><td>${l.time}</td><td>${l.username}</td><td>${l.role}</td></tr>`).join('');
+                return;
+            }
+
+            head.innerHTML = `<th>Doc. Code</th><th>Sender</th><th>Preview</th><th>Status</th><th>Actions</th>`;
+            const res = await fetch(`${API_URL}/docs?user=${user}&role=${role}`);
+            const docs = await res.json();
+            globalLoadedDocs = docs; // Sync with global for viewing
+
+            document.getElementById('stat-all').innerText = docs.length;
+            document.getElementById('stat-pending').innerText = docs.filter(d => d.status === 'Pending').length;
+            document.getElementById('stat-received').innerText = docs.filter(d => d.status === 'Approved').length;
+            document.getElementById('stat-ended').innerText = docs.filter(d => d.status === 'Rejected').length;
+
+            let filtered = docs;
+            if (activeFilter !== 'all') filtered = docs.filter(d => d.status === activeFilter);
+            if (q) filtered = filtered.filter(d => d.id.toLowerCase().includes(q) || d.title.toLowerCase().includes(q));
+
+            body.innerHTML = filtered.map(d => {
+                let actionBtn = `<button class="btn-action" style="background:#334155" onclick="viewDoc('${d.id}')">View Details</button>`;
+
+                if (role === 'Admin' && d.status === 'Pending') {
+                    actionBtn += `
+                        <button class="btn-action" style="background:var(--success)" onclick="updateStatus('${d.id}','Approved')">Approve</button>
+                        <button class="btn-action" style="background:var(--danger)" onclick="updateStatus('${d.id}','Rejected')">Reject</button>
+                    `;
+                } else if (role === 'User' && d.status === 'Rejected') {
+                    actionBtn += `<button class="btn-action" style="background:var(--info)" onclick="updateStatus('${d.id}','Pending')">Resubmit</button>`;
+                }
+
+                return `<tr>
+                    <td style="color:var(--info); font-weight:600">${d.id}</td>
+                    <td>${d.owner}</td>
+                    <td>${d.title.split(" [File:")[0].substring(0, 35)}...</td>
+                    <td><span class="badge bg-${d.status.toLowerCase()}">${d.status}</span></td>
+                    <td>${actionBtn}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        // FIXED VIEW FUNCTION
+        function viewDoc(docId) {
+            const found = globalLoadedDocs.find(x => x.id === docId);
+            if (!found) return;
+
+            let mainContent = found.title;
+            let fileName = "None attached";
+
+            if (mainContent.includes(" [File: ")) {
+                let parts = mainContent.split(" [File: ");
+                mainContent = parts[0];
+                fileName = parts[1].replace("]", "");
+            }
+
+            document.getElementById('view-code').innerText = found.id;
+            document.getElementById('view-sender').innerText = found.owner;
+            document.getElementById('view-details-content').innerText = mainContent;
+            document.getElementById('view-filename').innerText = fileName;
+
+            const badge = document.getElementById('view-status-badge');
+            badge.innerText = found.status;
+            badge.className = `badge bg-${found.status.toLowerCase()}`;
+
+            openModal('view-modal');
+        }
+
+        async function addDoc() {
+            const code = sanitize(document.getElementById('new-code').value);
+            const details = sanitize(document.getElementById('new-details').value);
+            const fileInput = document.getElementById('new-file');
+            if (!code || !details) return alert("Please fill all fields.");
+
+            let combined = details;
+            if (fileInput.files.length > 0) {
+                combined += ` [File: ${fileInput.files[0].name}]`;
+            }
+
+            await fetch(`${API_URL}/docs`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: code, title: combined, owner: sessionStorage.getItem('DTS_TOKEN'), status: 'Pending'
+                })
+            });
+            document.getElementById('new-code').value = "";
+            document.getElementById('new-details').value = "";
+            document.getElementById('new-file').value = "";
+            closeModal('compose-modal');
+            render();
+        }
+
+        async function updateStatus(id, stat) {
+            await fetch(`${API_URL}/docs/${id}`, {
+                method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: stat })
+            });
+            render();
+        }
+
+        /* --- RESTORED AUDIT LOGS LOGIC --- */
+        function updateFilter(f) {
+            activeFilter = f;
+            // Handle sidebar styling highlight
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('onclick').includes(`'${f}'`)) {
+                    item.classList.add('active');
+                }
+            });
+            render();
+        }
+
+        function initDashboard() {
+            document.getElementById('auth-page').classList.add('hidden');
+            document.getElementById('dashboard-page').classList.remove('hidden');
+            document.getElementById('user-display').innerText = sessionStorage.getItem('DTS_TOKEN');
+            document.getElementById('role-display').innerText = sessionStorage.getItem('DTS_ROLE');
+
+            // Fixed: Logic to RESTORE link visibility for Admin users
+            const logsLink = document.getElementById('nav-logs-link');
+            if (sessionStorage.getItem('DTS_ROLE') === 'Admin') {
+                logsLink.classList.remove('hidden');
+            } else {
+                logsLink.classList.add('hidden');
+            }
+            render();
+        }
+
+        function logout() { sessionStorage.clear(); location.reload(); }
+        window.onload = () => { if (sessionStorage.getItem('DTS_TOKEN')) initDashboard(); };
+    </script>
+</body>
+
+</html>
